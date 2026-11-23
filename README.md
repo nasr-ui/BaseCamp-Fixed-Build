@@ -1,0 +1,130 @@
+# Mountain Base Camp 1.9.8 — Clean Installer Source
+
+Build source for `MountainBaseCamp-1.9.8-Clean-Setup.exe`: a working installer for
+the patched Mountain Base Camp app that ships **no personal data**.
+
+The vendor shut down; the original C#/Electron source is not public. This tree
+contains the full installer build source plus the source of every app fix
+(front-end files and configuration).
+
+## Requirements
+
+- Windows 10/11, PowerShell 5.1+
+- [Inno Setup 6](https://jrsoftware.org/isinfo.php) — `winget install JRSoftware.InnoSetup`
+- An installed copy of Mountain Base Camp to stage from
+  (default `C:\Program Files (x86)\Mountain Base Camp`)
+- Administrator rights only for *running* the finished installer, not for building
+
+## Build
+
+```powershell
+cd installer\source
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+The script:
+
+1. Runs `stage-payload.ps1` to build `..\payload` from the installed app.
+2. Finds `ISCC.exe` (Inno Setup 6).
+3. Compiles `MountainBaseCamp.iss`.
+4. Prints the output path, size and SHA256.
+
+If the app is installed elsewhere:
+
+```powershell
+.\stage-payload.ps1 -SourceInstall 'D:\Games\Mountain Base Camp'
+.\build.ps1 -SkipStage
+```
+
+`build.ps1 -SkipStage` reuses an existing `..\payload` and only recompiles.
+
+A build takes roughly 2–3 minutes; most of it is LZMA2 compression of the
+~481 MB payload.
+
+## Layout
+
+```
+source/
+  build.ps1                  one-command build
+  stage-payload.ps1          assembles ..\payload (excludes user data)
+  sanitize-db.ps1            builds the factory database template
+  MountainBaseCamp.iss       Inno Setup script
+  overrides/                 patched app files, copied over the payload
+    resources/app-update.yml       neutralized update config (localhost only)
+    resources/bin/appsettings.json offline vendor endpoints
+    resources/bin/wwwroot/js/      GenericAjax.js, EverestMini.js, home.js,
+                                   everest.js, MacroPad.js
+    resources/bin/wwwroot/css/     style.css
+  template/BaseCamp.db.template    factory database (no user data)
+```
+
+## What ships
+
+- Electron shell (`Base Camp.exe`, `resources/app.asar`)
+- `BaseCamp.UI.exe` and all managed/native DLLs
+- Windows service `BaseCampService` + kernel driver `R0BaseCamp_Service`
+- Web UI (`wwwroot`), assets, manuals, locales, x64/x86 SQLite interop
+- The patched front-end files listed above
+
+## What never ships
+
+- `resources\bin\BaseCamp.db` user profiles/lighting customizations
+  (replaced by `template/BaseCamp.db.template`)
+- `Logs\*`, `resources\bin\Logs\*`, `Everest360_USB_DllLog.txt`
+- `InstallationInfo.xml`, `Restart-BaseCamp.cmd`
+- `UserMaster` / `VersionHistory` rows (PC name, CPU/GPU/RAM, BaseCamp ID)
+- Live `app-update.yml` (replaced with a localhost-only version)
+- Vendor update checks in the default settings (`CheckForUpdates=0`,
+  `SendUserData=0`)
+
+`stage-payload.ps1` verifies the overrides landed byte-for-byte and aborts if a
+forbidden file appears in the payload.
+
+## Regenerating the database template
+
+`template/BaseCamp.db.template` is a factory-seeded database, not an empty
+schema (an empty DB leaves the app with no profiles or lighting effects).
+To recreate it:
+
+1. Stop `Base Camp.exe`, `BaseCamp.UI.exe` and `BaseCampService`.
+2. Move `resources\bin\BaseCamp.db` aside (keep a backup).
+3. Start the service, then the app. A schema-only DB is recreated.
+4. Open **EVEREST 60 → CUSTOMIZE** once. The app creates one "Default profile",
+   232 key bindings and the 9 standard effects.
+5. Close the app/service and run:
+
+```powershell
+.\sanitize-db.ps1 -InputDb 'C:\path\to\regenerated\BaseCamp.db'
+```
+
+6. Restore your original database and restart the app.
+
+`sanitize-db.ps1` deletes `LogMaster`, `UserMaster` and `VersionHistory`,
+disables update/telemetry flags, vacuums the file, and refuses to produce a
+template that still contains telemetry or lacks factory defaults.
+
+## Installer behavior
+
+- Installs to `Program Files (x86)\Mountain Base Camp` (administrator required).
+- Installs the staged payload files in place of the original MSI payload.
+- Stops and deletes existing Base Camp processes/services before copying,
+  then recreates:
+  - `BaseCampService` — user-mode, `auto`, `LocalSystem`
+  - `R0BaseCamp_Service` — kernel driver, `demand`
+- Grants Users full control in the install directory (matches the original
+  installer; required for the app to save lighting data).
+- Start Menu folder + desktop shortcut + Add/Remove Programs entry.
+- `BaseCamp.db` is installed only if missing (`onlyifdoesntexist`) and is
+  preserved on uninstall, so reinstall/upgrade never clobbers user profiles.
+- Uninstall stops/deletes services, removes the startup Run value and logs,
+  and leaves the user database in place.
+
+## Notes
+
+- The setup is unsigned, so Windows SmartScreen may warn on first run.
+- The app includes a kernel driver (`BaseCamp.Service.sys`) used for hardware
+  sensors; installing requires administrator rights and may need a reboot on
+  some machines if the driver is in use.
+- If staging fails with "a payload file may be locked", an antivirus scan or
+  the running app is holding a file in `..\payload`. Close the app and rerun;
+  unchanged files are skipped, so a rerun is safe.
