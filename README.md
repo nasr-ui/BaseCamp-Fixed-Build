@@ -62,6 +62,24 @@ Two things intentionally stay at 1.9.8:
 - `Settings.BaseCampVersion` in the database stays `1.9.8` to match the
   binaries, so the app's upgrade logic sees no version jump it does not know.
 
+## Removed from the Settings screen
+
+The vendor's online-service UI is hidden at runtime by the same
+`wwwroot/js/home.js` block (the views are compiled, so there is no markup to
+edit):
+
+- the social/website icon row (`ul.socials`)
+- the **Check for updates** button (`#app_checkforupdates`)
+- the opt-in checkboxes *Send log data (anonymously)*, *Automatically check for
+  updates* and *Participate in Beta Release Program* (`SendUserData`,
+  `CheckForUpdates`, `checkforBetaVersion` rows; the hidden form fields stay so
+  saving settings still works)
+- the **Customer support** tile in the Support list
+
+`#open-ex-links-support` exists twice (the home tab's "Need help?" promo card
+and the Settings tile), so the Settings entry is matched through
+`.list_info li` rather than by id.
+
 ## Layout
 
 ```

@@ -2956,3 +2956,41 @@ function specialCharacterNotAllow(event) {
     }
     setInterval(fixAll, 2000);
 })();
+// Community build: hide vendor web links and online opt-in / update-check UI.
+(function () {
+    var CSS = 'ul.socials{display:none!important;}' +
+        '#app_checkforupdates{display:none!important;}' +
+        '.mbc-hidden{display:none!important;}';
+    function apply() {
+        try {
+            if (!document.getElementById('mbc-hide-style')) {
+                var s = document.createElement('style');
+                s.id = 'mbc-hide-style';
+                s.appendChild(document.createTextNode(CSS));
+                (document.head || document.documentElement).appendChild(s);
+            }
+            var checkboxes = ['SendUserData', 'CheckForUpdates', 'checkforBetaVersion'];
+            for (var i = 0; i < checkboxes.length; i++) {
+                var box = document.getElementById(checkboxes[i]);
+                if (box && box.closest) {
+                    var row = box.closest('.custom-control');
+                    if (row) { row.classList.add('mbc-hidden'); }
+                }
+            }
+            var supportTiles = document.querySelectorAll('.list_info li');
+            for (var j = 0; j < supportTiles.length; j++) {
+                if (supportTiles[j].querySelector('a#open-ex-links-support')) {
+                    supportTiles[j].classList.add('mbc-hidden');
+                }
+            }
+        } catch (e) { }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', apply);
+    }
+    apply();
+    if (window.MutationObserver) {
+        new MutationObserver(apply).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    setInterval(apply, 2000);
+})();
