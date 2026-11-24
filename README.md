@@ -49,12 +49,16 @@ user-visible:
 - installer file (`MountainBaseCamp-1.9.9-Fixed-Setup.exe`), version info and
   Add/Remove Programs entry
 - shortcut folder, uninstall entry (`Mountain Base Camp 1.9.9 (Fixed Build)`)
+- the in-app labels: the home footer (`VERSION ...`) and the settings card
+  (`BASE CAMP v. ...`). The views are compiled into `BaseCamp.UI.exe` and print
+  the assembly version, so `wwwroot/js/home.js` rewrites those two elements to
+  `1.9.9 (Fixed Build)` after the page loads.
 
 Two things intentionally stay at 1.9.8:
 
 - `Base Camp.exe` and `BaseCamp.UI.exe` report file version `1.9.8.0` because
   those binaries are vendor-signed; re-stamping the version resource would
-  invalidate the Authenticode signature. The app UI never displays this value.
+  invalidate the Authenticode signature.
 - `Settings.BaseCampVersion` in the database stays `1.9.8` to match the
   binaries, so the app's upgrade logic sees no version jump it does not know.
 

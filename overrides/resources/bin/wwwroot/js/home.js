@@ -2925,3 +2925,34 @@ function specialCharacterNotAllow(event) {
     }
     return flag;
 }
+// Community build label: the vendor-signed binaries still report 1.9.8.
+(function () {
+    var LABEL = '1.9.9 (Fixed Build)';
+    function fixAll() {
+        try {
+            var cur = document.getElementById('appCurrentVersion');
+            if (cur && cur.textContent && cur.textContent.indexOf('1.9.8') >= 0) {
+                cur.textContent = 'v. ' + LABEL;
+            }
+            var titles = document.querySelectorAll('.m_detail_title');
+            for (var i = 0; i < titles.length; i++) {
+                var t = titles[i];
+                if (t.textContent && /^\s*version\s+1\.9\.8\s*$/i.test(t.textContent)) {
+                    t.textContent = 'version ' + LABEL;
+                }
+            }
+            var hidden = document.getElementById('BaseCampVersion');
+            if (hidden && hidden.value === '1.9.8') {
+                hidden.value = '1.9.9';
+            }
+        } catch (e) { }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', fixAll);
+    }
+    fixAll();
+    if (window.MutationObserver) {
+        new MutationObserver(fixAll).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    setInterval(fixAll, 2000);
+})();
