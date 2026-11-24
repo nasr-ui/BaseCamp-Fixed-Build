@@ -50,11 +50,13 @@ source/
   sanitize-db.ps1            builds the factory database template
   MountainBaseCamp.iss       Inno Setup script
   overrides/                 patched app files, copied over the payload
+    service-refresh.cmd            boot-time service restart helper
     resources/app-update.yml       neutralized update config (localhost only)
     resources/bin/appsettings.json offline vendor endpoints
     resources/bin/wwwroot/js/      GenericAjax.js, EverestMini.js, home.js,
                                    everest.js, MacroPad.js
     resources/bin/wwwroot/css/     style.css
+    tools/register-service-refresh.ps1  install-time task registration
   template/BaseCamp.db.template    factory database (no user data)
 ```
 
@@ -103,6 +105,27 @@ To recreate it:
 disables update/telemetry flags, vacuums the file, and refuses to produce a
 template that still contains telemetry or lacks factory defaults.
 
+## Boot-time device detection
+
+`BaseCampService` starts a few seconds after boot, before the keyboard's USB
+stack is ready. Its device SDK then stays in a failed state for the rest of the
+session and the app reports "no device connected" even though Windows shows the
+keyboard as healthy. Stopping and starting only the service re-initializes the
+SDK and detection returns.
+
+To make that automatic, the installer:
+
+- ships `service-refresh.cmd` in the install directory (stops the service, waits
+  for it to stop, starts it again, and appends to `Logs\service-refresh.log`),
+  and
+- registers the scheduled task **Mountain Base Camp Service Refresh**: runs
+  `cmd.exe /c ""<install>\service-refresh.cmd""` at startup as `SYSTEM`,
+  highest privileges, 90-second delay, `IgnoreNew`, 5-minute limit.
+
+A running app survives the service restart and picks detection back up, so the
+refresh can fire whether or not the app has already been autostarted. Uninstall
+deletes the task.
+
 ## Installer behavior
 
 - Installs to `Program Files (x86)\Mountain Base Camp` (administrator required).
@@ -113,11 +136,13 @@ template that still contains telemetry or lacks factory defaults.
   - `R0BaseCamp_Service` — kernel driver, `demand`
 - Grants Users full control in the install directory (matches the original
   installer; required for the app to save lighting data).
+- Registers the `Mountain Base Camp Service Refresh` SYSTEM startup task
+  (see above) so keyboard detection survives a reboot.
 - Start Menu folder + desktop shortcut + Add/Remove Programs entry.
 - `BaseCamp.db` is installed only if missing (`onlyifdoesntexist`) and is
   preserved on uninstall, so reinstall/upgrade never clobbers user profiles.
-- Uninstall stops/deletes services, removes the startup Run value and logs,
-  and leaves the user database in place.
+- Uninstall stops/deletes services, deletes the boot refresh task, removes the
+  startup Run value and logs, and leaves the user database in place.
 
 ## Notes
 

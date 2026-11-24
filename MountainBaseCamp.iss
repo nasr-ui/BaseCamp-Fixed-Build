@@ -36,9 +36,11 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
 ; everything except the database (handled separately so upgrades keep user data)
-Source: "..\payload\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "resources\bin\BaseCamp.db"
+Source: "..\payload\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "resources\bin\BaseCamp.db,tools\*"
 ; factory-default database: installed once, never overwritten, preserved on uninstall
 Source: "..\payload\resources\bin\BaseCamp.db"; DestDir: "{app}\resources\bin"; Flags: ignoreversion onlyifdoesntexist uninsneveruninstall
+; install-time helper for the boot refresh task; extracted to {tmp}, never installed
+Source: "..\payload\tools\register-service-refresh.ps1"; DestDir: "{tmp}"; Flags: dontcopy
 
 [Dirs]
 ; mirror the original installer: users can write the database and logs
@@ -56,6 +58,7 @@ Name: "{autodesktop}\Base Camp"; Filename: "{app}\{#MyAppExe}"; WorkingDir: "{ap
 Filename: "{app}\{#MyAppExe}"; Description: "Launch Base Camp"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
+Filename: "{sys}\schtasks.exe"; Parameters: "/delete /tn ""Mountain Base Camp Service Refresh"" /f"; Flags: runhidden; RunOnceId: "DelBootRefresh"
 Filename: "{sys}\taskkill.exe"; Parameters: "/f /im ""Base Camp.exe"""; Flags: runhidden skipifdoesntexist; RunOnceId: "KillApp"
 Filename: "{sys}\taskkill.exe"; Parameters: "/f /im ""BaseCamp.UI.exe"""; Flags: runhidden skipifdoesntexist; RunOnceId: "KillUI"
 Filename: "{sys}\taskkill.exe"; Parameters: "/f /im ""Basecamp.Worker.exe"""; Flags: runhidden skipifdoesntexist; RunOnceId: "KillWorker"
@@ -116,6 +119,16 @@ begin
   RunCmd(ExpandConstant('{sys}\sc.exe'), 'start BaseCampService');
 end;
 
+procedure RegisterBootRefreshTask;
+var
+  Ps, Script: String;
+begin
+  ExtractTemporaryFile('register-service-refresh.ps1');
+  Ps := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
+  Script := ExpandConstant('{tmp}\register-service-refresh.ps1');
+  RunCmd(Ps, '-NoProfile -ExecutionPolicy Bypass -File "' + Script + '" -AppDir "' + ExpandConstant('{app}') + '"');
+end;
+
 procedure WriteInstallationInfo;
 var
   Info: String;
@@ -141,6 +154,7 @@ begin
   else if CurStep = ssPostInstall then
   begin
     CreateServices;
+    RegisterBootRefreshTask;
     WriteInstallationInfo;
   end;
 end;
