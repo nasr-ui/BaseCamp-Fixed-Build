@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds MountainBaseCamp-1.9.8-Clean-Setup.exe from source.
+    Builds MountainBaseCamp-1.9.9-Fixed-Setup.exe from source.
 
 .DESCRIPTION
     Stages the payload (patched files + sanitized database) and compiles the
@@ -38,7 +38,7 @@ function Find-Iscc {
 }
 
 $iscc = Find-Iscc
-$setupExe = Join-Path $root '..\output\MountainBaseCamp-1.9.8-Clean-Setup.exe'
+$setupExe = Join-Path $root '..\output\MountainBaseCamp-1.9.9-Fixed-Setup.exe'
 
 & $iscc (Join-Path $root 'MountainBaseCamp.iss')
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE." }

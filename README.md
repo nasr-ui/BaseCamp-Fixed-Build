@@ -1,7 +1,7 @@
-# Mountain Base Camp 1.9.8 — Clean Installer Source
+# Mountain Base Camp 1.9.9 (Fixed Build) — Clean Installer Source
 
-Build source for `MountainBaseCamp-1.9.8-Clean-Setup.exe`: a working installer for
-the patched Mountain Base Camp app that ships **no personal data**.
+Build source for `MountainBaseCamp-1.9.9-Fixed-Setup.exe`: a working installer
+for the patched Mountain Base Camp app that ships **no personal data**.
 
 The vendor shut down; the original C#/Electron source is not public. This tree
 contains the full installer build source plus the source of every app fix
@@ -40,6 +40,23 @@ If the app is installed elsewhere:
 
 A build takes roughly 2–3 minutes; most of it is LZMA2 compression of the
 ~481 MB payload.
+
+## Versioning
+
+This build is labelled **1.9.9 (Fixed Build)** everywhere the version is
+user-visible:
+
+- installer file (`MountainBaseCamp-1.9.9-Fixed-Setup.exe`), version info and
+  Add/Remove Programs entry
+- shortcut folder, uninstall entry (`Mountain Base Camp 1.9.9 (Fixed Build)`)
+
+Two things intentionally stay at 1.9.8:
+
+- `Base Camp.exe` and `BaseCamp.UI.exe` report file version `1.9.8.0` because
+  those binaries are vendor-signed; re-stamping the version resource would
+  invalidate the Authenticode signature. The app UI never displays this value.
+- `Settings.BaseCampVersion` in the database stays `1.9.8` to match the
+  binaries, so the app's upgrade logic sees no version jump it does not know.
 
 ## Layout
 

@@ -1,32 +1,34 @@
-; Mountain Base Camp 1.9.8 - clean community installer
+; Mountain Base Camp 1.9.9 (Fixed Build) - clean community installer
 ; Packages the patched app payload only. No personal profiles, lighting
 ; customizations, logs or machine telemetry are included.
 
 #define MyAppName "Mountain Base Camp"
-#define MyAppVersion "1.9.8"
+#define MyAppVersion "1.9.9"
+#define MyAppBuildLabel "Fixed Build"
 #define MyAppExe "Base Camp.exe"
 
 [Setup]
 AppId={{9F3E2C7A-5B1D-4E8A-9C62-7D4B1A6E3F58}
 AppName={#MyAppName}
-AppVerName={#MyAppName} {#MyAppVersion}
+AppVerName={#MyAppName} {#MyAppVersion} ({#MyAppBuildLabel})
 AppVersion={#MyAppVersion}
 AppPublisher=Mountain
-VersionInfoVersion=1.9.8.0
+VersionInfoVersion=1.9.9.0
+VersionInfoProductTextVersion={#MyAppVersion} ({#MyAppBuildLabel})
 VersionInfoProductName={#MyAppName}
-VersionInfoDescription=Mountain Base Camp Setup
+VersionInfoDescription={#MyAppName} {#MyAppVersion} ({#MyAppBuildLabel}) Setup
 DefaultDirName={autopf}\Mountain Base Camp
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=auto
 AllowNoIcons=yes
-UninstallDisplayName={#MyAppName} {#MyAppVersion}
+UninstallDisplayName={#MyAppName} {#MyAppVersion} ({#MyAppBuildLabel})
 UninstallDisplayIcon={app}\{#MyAppExe}
 SetupIconFile=..\payload\resources\bin\Mountain.ico
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir=..\output
-OutputBaseFilename=MountainBaseCamp-1.9.8-Clean-Setup
+OutputBaseFilename=MountainBaseCamp-1.9.9-Fixed-Setup
 PrivilegesRequired=admin
 MinVersion=10.0
 SetupLogging=yes
