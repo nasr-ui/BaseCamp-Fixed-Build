@@ -1,0 +1,40 @@
+# GitHub Actions Safe - .gitignore for Mountain BaseCamp Fixed Build
+# This file excludes vendor copyrighted material and build artifacts
+
+# Exclude all JavaScript files (vendor's decompiled Electron source code)
+*.js
+
+# Exclude all CSS files (vendor's app styling)
+*.css
+
+# Exclude all screenshot/images
+*.png
+*.jpg
+*.gif
+*.bmp
+*.svg
+
+# Exclude database files that may contain user data
+*.db
+*.sqlite
+*.mdb
+
+# Exclude build outputs and installers
+*.exe
+*.setup
+*.msi
+
+# Exclude Inno Setup temp files
+isu*.tmp
+
+# Exclude vendor config files (derivative works, not original contributions)
+resources/bin/appsettings.json
+resources/app-update.yml
+
+# Exclude payload and output directories
+payload/
+output/
+
+# Exclude Windows specific files
+Thumbs.db
+Desktop.ini
