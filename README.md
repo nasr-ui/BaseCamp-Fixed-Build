@@ -7,13 +7,60 @@ The vendor shut down; the original C#/Electron source is not public. This tree
 contains the full installer build source plus the source of every app fix
 (front-end files and configuration).
 
-## Requirements
+## ⚠️ Legal Notice
+
+This project provides build automation for modifying "Mountain Base Camp" / "Everest" 
+keyboard software. The original application is proprietary software whose vendor has 
+discontinued operations.
+
+**This repository does NOT distribute the original application source code or any 
+proprietary files.**
+
+### WHAT THIS REPO CONTAINS:
+
+- Build scripts and automation I created to version 1.9.9 (Fixed Build)
+- Database sanitization tools (removes telemetry, logs, history)
+- Inno Setup installer configuration  
+- Boot-time service fixes (resolves USB-device startup race condition)
+- Sanitized factory database template (no user data, telemetry disabled)
+- Documentation of the build process
+
+### WHAT THIS REPO does NOT CONTAIN:
+
+- ❌ No .js, .css, or image files from the vendor's application
+- ❌ No decompiled or reverse-engineered app source code
+- ❌ No copyright claim on the original Mountain Base Camp / Everest software
+- ❌ No compiled installer binary (requires original app to build)
+- ❌ Any files that distribute the vendor's copyrighted work
+- ❌ User-generated data or personal profiles
+
+### REQUIREMENTS TO USE BUILD SCRIPTS:
 
 - Windows 10/11, PowerShell 5.1+
-- [Inno Setup 6](https://jrsoftware.org/isinfo.php) — `winget install JRSoftware.InnoSetup`
-- An installed copy of Mountain Base Camp to stage from
-  (default `C:\Program Files (x86)\Mountain Base Camp`)
-- Administrator rights only for *running* the finished installer, not for building
+- Inno Setup 6 (`winget install JRSoftware.InnoSetup`)
+- **An installed copy of Mountain Base Camp 1.9.8** (vendor app required - you must own a licensed copy)
+- Administrator rights for running the finished installer, **NOT** for building
+
+### THE BaseCamp.db.template FILE (184 KB):
+
+This file is a factory-seeded, sanitized database template included in this repo. It contains:
+
+- 1 "Default" profile (no user customizations)
+- 232 key bindings with all factory defaults
+- 9 standard lighting effects
+- Settings with ALL telemetry/opt-in flags disabled:
+  * CheckForUpdates = 0
+  * SendUserData = 0
+  * checkforBetaVersion = 0
+  * EnableRazerSync = 0
+  * OBSPort/OBSPassword cleared
+- NO UserMaster, VersionHistory, or LogMaster data (deleted per sanitize-db.ps1)
+- This template ensures no data from the build machine's usage ships with the installer
+
+**The original JavaScript, CSS, and source files comprising the application are the 
+copyrighted property of the original vendor.** This project only distributes the build 
+system required to modify and rebuild the application from a legally obtained licensed 
+copy. No copyright is claimed on the original software.
 
 ## Build
 
@@ -52,7 +99,7 @@ user-visible:
 - the in-app labels: the home footer (`VERSION ...`) and the settings card
   (`BASE CAMP v. ...`). The views are compiled into `BaseCamp.UI.exe` and print
   the assembly version, so `wwwroot/js/home.js` rewrites those two elements to
-  `1.9.9 (Fixed Build)` after the page loads.
+  `1.9.9 (Fixed Build)` after the page load.
 
 Two things intentionally stay at 1.9.8:
 
@@ -192,3 +239,7 @@ deletes the task.
 - If staging fails with "a payload file may be locked", an antivirus scan or
   the running app is holding a file in `..\payload`. Close the app and rerun;
   unchanged files are skipped, so a rerun is safe.
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
